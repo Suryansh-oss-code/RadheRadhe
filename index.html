@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Radhe Radhe - For My Gullu</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&family=Great+Vibes&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body, html { margin: 0; padding: 0; height: 100%; width: 100%; font-family: 'Montserrat', sans-serif; background: #000; overflow: hidden; }
+        
+        #password-popup { position: fixed; inset: 0; background: rgba(0,0,0,0.95); z-index: 4000; display: flex; align-items: center; justify-content: center; padding: 20px; }
+        #password-popup .box { background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(15px); border: 2px solid #ffd700; border-radius: 20px; padding: 30px; width: 100%; max-width: 350px; text-align: center; color: #fff; }
+        
+        #start-overlay { position: fixed; inset: 0; z-index: 2000; display: none; align-items: center; justify-content: center; padding: 20px; }
+        #start-overlay .box { background: none; border: none; padding: 20px; width: 100%; max-width: 450px; text-align: center; color: #fff; z-index: 10; }
+        
+        .start-heading { font-family: 'Great Vibes', cursive; font-size: 3.5rem; color: #ffd700; text-shadow: 2px 2px 10px #000; margin: 0; line-height: 1.1; }
+        .start-subheading { font-family: 'Great Vibes', cursive; font-size: 2.2rem; color: #fff; text-shadow: 2px 2px 10px #000; margin: 10px 0 20px 0; }
+
+        .bg-container { position: fixed; inset: 0; background: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.7)), url('bg.jpg'); background-size: cover; background-position: center; z-index: -1; }
+        .input-style { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #ffd700; background: #000; color: #fff; text-align: center; margin: 15px 0; outline: none; }
+        .next-btn { background: #ffd700; color: #000; border: none; padding: 15px; border-radius: 10px; font-weight: bold; cursor: pointer; width: 100%; font-size: 0.85rem; margin-top: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.5); }
+
+        .main-wrapper { height: 100%; width: 100%; display: none; flex-direction: column; position: relative; }
+        .slide-container { width: 100%; height: 100%; position: absolute; }
+        .slide { position: absolute; inset: 0; padding: 30px; background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('peacock.jpg'); background-size: cover; background-position: center; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; opacity: 0; transition: 0.6s ease-in-out; pointer-events: none; }
+        .slide.active { opacity: 1; pointer-events: auto; }
+        .ganesh-slide { background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('aurat.jpg') !important; background-size: cover !important; background-position: center !important; }
+
+        .top-section { position: absolute; top: 20px; width: 100%; text-align: center; z-index: 100; }
+        .deity-row { display: flex; justify-content: center; gap: 8px; }
+        .deity-img { width: 45px; height: 45px; border-radius: 50%; border: 2px solid #ffd700; object-fit: cover; background: #fff; }
+        .mantra { color: #ffd700; font-size: 0.6rem; font-weight: 600; text-shadow: 1px 1px 4px #000; margin-top: 5px; }
+        
+        .msg-text { color: #fff; font-size: 1.1rem; line-height: 1.6; font-weight: 700; text-shadow: 2px 2px 10px #000; overflow-y: auto; max-height: 70vh; width: 100%; }
+        .highlight-title { color: #ffd700; font-family: 'Great Vibes', cursive; font-size: 2.8rem; margin-bottom: 10px; text-shadow: 2px 2px 8px #000; }
+        .special-box { background: rgba(255, 249, 196, 0.95); padding: 15px; border-radius: 12px; color: #b71c1c; font-weight: 800; border: 2px dashed #d4af37; margin: 15px 0; font-size: 1rem; }
+
+        #nBtn { background: #ff0000; color: #fff; border: none; width: 65px; height: 65px; position: fixed; bottom: 40px; left: 40px; z-index: 3000; display: flex; align-items: center; justify-content: center; transform: rotate(-45deg); border-radius: 5px; }
+        #nBtn::before, #nBtn::after { content: ""; position: absolute; width: 65px; height: 65px; background: #ff0000; border-radius: 50%; }
+        #nBtn::before { top: -32px; left: 0; }
+        #nBtn::after { left: 32px; top: 0; }
+        #nBtn span { transform: rotate(45deg); position: relative; z-index: 10; text-align: center; font-size: 9px; font-weight: bold; }
+        
+        .photo-container { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 20px 0; }
+        .gullu-img, .priyam-img { border: 3px solid #ffd700; box-shadow: 0 5px 20px rgba(0,0,0,0.6); object-fit: cover; border-radius: 15px; width: 110px; height: 110px; }
+    </style>
+</head>
+<body>
+    <audio id="songMain" loop><source src="main.mp3" type="audio/mpeg"></audio>
+    <audio id="song1" loop><source src="song1.mp3" type="audio/mpeg"></audio>
+    <audio id="song2" loop><source src="song2.mp3" type="audio/mpeg"></audio>
+    <audio id="song3" loop><source src="song3.mp3" type="audio/mpeg"></audio>
+
+    <div id="password-popup">
+        <div class="box">
+            <p>🤭नहीं नहीं कर लीजिए कोशिश हम थोड़ी न रोकने आ रहे है लगा लीजिए ... अपना 0.5 ग्राम का बुद्धि और खोल लीजिए  ....🧿<br>✨ राधे राधे 🧿</p>
+            <input type="password" id="pass" class="input-style" placeholder="😎likh bhi dijiye bhaai 😼">
+            <button class="next-btn" onclick="checkPassword()">😅accha ji yhi password hai kya mujshe to pta hi nhi thaa🥳</button>
+        </div>
+    </div>
+
+    <div id="start-overlay">
+        <div class="bg-container"></div>
+        <div class="box">
+            <h1 class="start-heading">🧿Radhe Radhe🌺</h1>
+            <h2 class="start-subheading"> Priyam ❤️ Shrishti</h2>
+            <p style="font-size: 1rem; line-height: 1.6; text-shadow: 2px 2px 15px #000; font-weight: 600;"><br><br> <br> <br> <br> <br> <br> <br><br> <br>Arre Gullu ji aap ..mtlb ki aapka latkhor aadmi aapko bhej diya agr bhej diya to click karke open bhi kar dijiye soch kaahe rhi ho. aap ..sindur aur mangalsutra lekr thodi n baitha hai aapka priyam jo aapko dekhte hi turnt shadi kar lega thoda intezar kariye 5 saal Shreeji vaishnodevi ke kripa se aapse hi shadi karega 💗🧿 Radhe Radhe 🧿💗</p>
+            <button class="next-btn" onclick="startEverything()"> ✨🙏 ॐ नमः पार्वती पतये हर हर महादेव शम्भु 🌺🧿 <br> CLICK TO START GULLU JI ✨</button>
+        </div>
+    </div>
+
+    <div class="main-wrapper" id="mainWrapper">
+        <div class="top-section">
+            <div class="deity-row">
+                <img src="1.png" class="deity-img"><img src="2.png" class="deity-img"><img src="3.png" class="deity-img"><img src="4.png" class="deity-img"><img src="5.png" class="deity-img">
+            </div>
+            <div class="mantra">ॐ वक्रतुण्ड महाकाय सूर्यकोटि समप्रभ॥निर्विघ्नं कुरु मे देव सर्वकार्येषु सर्वदा॥</div>
+        </div>
+
+        <div class="slide-container">
+            <div class="slide ganesh-slide active">
+                <p class="msg-text" style="font-size:1.8rem; font-family:'Great Vibes'; color:#ffd700;"><br><br><br><br><br><br><br><br><br>🧿श्री गणेशाय नमः 🌺<br>🧿 प्रियम 💗 सृष्टि 🧿</p>
+            </div>
+            
+            <div class="slide">
+                <span class="highlight-title">🌺राधे कृष्ण 🧿 <br> 🌺सीता राम 🧿</span>
+                <p class="msg-text" style="font-size:1.8rem; font-family:'Great Vibes'; color:#ffd700;"> 🧿Priyam ❤️ Shrishti🧿</p>
+            </div>
+
+            <div class="slide">
+                <span class="highlight-title">Radhe Radhe! 🌸</span>
+                <p class="msg-text">MERI GULLU THAAAANK YOUU SO MUCHHHHH😭🧿<br>I LOVEEE YOUUU SO MUCHHH🧿<br>THANKKKK YOUUU SO MUCHH MERA BIRTHDAY SPECIAL BNAANE KE LIYE... THANKKKK YOUU SO MUCHH MERE LIFE ME AANE KE LIYE..</p>
+            </div>
+
+            <div class="slide"><p class="msg-text">THAAAANK YOUU SO MUCHHHHH MUJSHE APNA LIFE PARTNER CHOOSE KARNE KE LIYE... MUJSH PR TRUST KARNE KE LIYE 😭🧿..<br><br><b>BABU BS AAP MERA HAATH JIVAN BHAAR MT CHHODNA MAI SB VAISA HI KARUNGA JAISA AAP KAHOGI.. BS MERA HAATH MT CHHODNA 😭🧿</b></p></div>
+
+            <div class="slide"><div class="special-box">"SHREEJI VAISHNODEVI SHIV JI RAM JI HANUMAN JI GANESH JI KI KRIPA HMARE RISTE BNNE RHE... RADHE RADHE🧿"</div></div>
+
+            <div class="slide"><p class="msg-text"> Hum bhakti ke maarg par chal kar apna ye prem ka rista nibhayenge aur ek dusre se shadi karenge🦚✨Radhe Radhe</p></div>
+
+            <div class="slide"><p class="msg-text">Yourrr presence matters bebe... aap saath ho mere vaishnodevi Shreeji aur Hanuman ji ke kripa se... 💗🧿😭<br><br>Bhai birthday ke din suprise ke jgah <b>promise kardijiye n khud se aur mujhse bhi le lijiye...</b></p></div>
+
+            <div class="slide"><p class="msg-text">Ki hm dono ek dusre ke saath jivan bhaaar saath rhenge hmdono ka intention clear hm dono job lenge aur ekdusre se shadi kar lenge Shreeji vaishnodevi hanumanji Shiv ke kripa se.🧿💗</p></div>
+
+            <div class="slide"><p class="msg-text">Hm do rhenge hmaare bichh me teesra koi nhi aayega hmare riste me nhi aayegaa jiske vjah se hmdono me se kissi ek ko insecure ho.. Radhe Radhe🧿🌺<br><br><b>Baat koi bhi rhe ek dusre se share करेंगे 😭💗🧿</b></p></div>
+
+            <div class="slide"><p class="msg-text">Mujshe aapse promise chahiye gullu... ki chahe kuch bhi ho jaye, koi teesra insaan hmare bich nhi aayega aur babu khuch bhi ho jaaye hm dono ki baat koi teesra nhi jaanega chahe koi bhi baat specially agr ladai hoti hai .</p></div>
+
+            <div class="slide"><p class="msg-text">Babu promsie kariye n khud se ki 5 saal baad aap mujshe hi shadi aap karogi aur mera jivan bhar saath dogi aap aur mere saath rhogi jivan bhar </p></div>
+
+            <div class="slide"><p class="msg-text">Aur haa hmdono ki shadi jb ho jaayegi uske baad hmdono family ke saath <b>Vaishnodevi, Ujjain, Sidhivinayak, Vrindavan, Ayodhya aur Khatu Shyam</b> mandir jayenge aashirwad lene. Radhe Radhe💗🧿</p></div>
+
+            <div class="slide"><p class="msg-text">Aur haa jb aap meri biwi bn jaaogi aur mai koi galti karunga to aap mujhe dheere se maarogi n? Agr maar bhi dogi tejj se phir aap mujshe chupp bhi kraogi n... aur n aap mujshe apna baal comb karne dogi? 😭💗🧿</p></div>
+
+            <div class="slide"><p class="msg-text">Mai hi aapko apne haatho se khilaungaa aap allow karogi aur hmdono acche se padhai karenge ek dure ka support karenge job lenge aur kbhi ye nhi kahenge last breath tk ki ghar wale nhi Maan rhe... 😭💗🧿</p></div>
+
+            <div class="slide"><p class="msg-text"><b>Please gullu last tk saath rehna aap please 😭💗🧿</b><br><br>Mai apne chulbule bacche ke sath rehna chahata jivan bhaar bs uska bn kr durr nhi karna khud se aap 😭💗🧿 Please 💗🧿😭</p></div>
+
+            <div class="slide"><p class="msg-text">Radhe Radhe 🧿💗 I lovee youu so muchh 💗🌺<br><br>Bhaai mujshe aapse shaadi karni hai 😭🧿 Aapke liye koi galat intention nhi hai hm dono <b>bhakti ke marg pr chalkar prem करेंगे 😭🧿🌺</b></p></div>
+
+            <div class="slide"><p class="msg-text">Hmlogo ka aaj ke logo ke jaisa nhi hoga babu bhakti ke marg pe chalkr prem करेंगे... jisse ki hmdono apne bhagwan logo se <b>nazar milla sake</b> Shreeji Hanuman ji Vaishnodevi Shiv ji Ganesh ji Vishnuji Ram ji se.. 🧿💗</p></div>
+
+            <div class="slide"><p class="msg-text">Hmdono ek dusre ko sudharenge daatenge samjhayenge... aap daat dena mai ro lunga lekin haa rahenge to jivan bhaar saath! Aur babu kissi dusre insaan ke baato me nhi aayenge. 🧿💗</p></div>
+
+            <div class="slide"><p class="msg-text">Babu please thoda toxic lgega lekin ab koi please male frnd nhi bnaiyega... bs Aniket aur Abhineet as a bhai just like Govind Kanhaiya Rishu Aayush and Pihu... aur koi nhi male frnd bhai 😭🙏</p></div>
+
+            <div class="slide"><p class="msg-text">Aur mai bhi nhi bnaunga koi female frnd ek bhi nhi.. aur haa aapko accha nhi lgta jiske baare me mai aapse baat karta hu ya mai usse baat karta hu just come to me and tell me... mai use hata dunga. 😭🙏💗🧿</p></div>
+
+            <div class="slide"><div class="special-box">"Sach sach batana aap dil se puch kr aapko kya lgta hai aapne chance diya hai jo apne priyam ko kya aapne shi kiya hai usse chance dekr Shreeji ne vaishnodevi ne jo aapko Priyam diya hai as a life partner aap khush ho n ?? koi shikaat to nhi hai shreeji se 🧿💗"</div></div>
+
+            <div class="slide"><p class="msg-text">Meri koi aadat change karni hogi to aap bta dijiyegaa babu🧿🌺 Bs yhi promise sb kar lijiye khud se bs.. surprise rehne dijiyegaaaa mere liye yhi birthday gift rhega 😭🙏💗🧿</p></div>
+
+            <div class="slide"><p class="msg-text">Bhai like mai itna jealous hota hu bhai vo mai jealoua nhi hota vo dar hai mera </p></div>
+
+            <div class="slide"><p class="msg-text">vo dar jo mujshe aapse durr hone ka bhaai like mai insecure feel hota hu khud ko dekh ..(kaluva nhi hu lekin gora bhi nhi hu thoda bhi bhai ye gehuvan rang kya hota hai bhai sb kehte hai uss rang ke ho 😭 ..kahi mai gehuvan saap to nhi hu 😭 )</p></div>
+
+            <div class="slide"><p class="msg-text">mai yhaa dekhta hu yhaa ladke kitne modern hai acchi personality hai acchi looks hai </p></div>
+
+            <div class="slide"><p class="msg-text">vhi dusri trf mai jisse na dreesing sense hai na koi skill na utna khaash looks </p></div>
+
+            <div class="slide"><p class="msg-text">na hi koi utna accha personality bs apne me mst magan rehta hu </p></div>
+
+            <div class="slide"><p class="msg-text">ye dar kahi mujhse meri Gullu churaa n le ...kahi mai phir akele n reh jaau </p></div>
+
+            <div class="slide"><p class="msg-text">bhai ye dar mujshe hr male jo bhi hai aapko dekhte hai</p></div>
+
+            <div class="slide"><p class="msg-text">Babuu actuaallyyy I Am Also a Male hater yaani jb baat aapki ho to mai unn sbse nafrat karta jo hme durr kar sakte hai karne ki sochte hai </p></div>
+
+            <div class="slide"><p class="msg-text">dar lgta hai vo galat nazar se n aapko dekhe bhaai merii jaaan nikal jbji apne uss sapne ke baare me sochta hu😭</p></div>
+
+            <div class="slide"><p class="msg-text">bhaaaaiiii mujshe dar lgtaa hai kahi itna durr se aapko apna bnaaya hai kahi koi dusra ya hmdono me se hi koi iss dil ki bndhe riste ke rassi ko kaat n de</p></div>
+
+            <div class="slide"><p class="msg-text">babu mere haatho me agr rehta to mai jaakr dekhta hmdono ke naseeb me kyaa likha hai </p></div>
+
+            <div class="slide"><p class="msg-text">agr vhaa aapka naam nhi likha rehta hai to mai likh khud deta</p></div>
+
+            <div class="slide"><p class="msg-text">aur agr nhi likh paata aapka naam apne saath to jiss pal se aapka naam mere naseeb ke page me se dikhna band हो jaata </p></div>
+
+            <div class="slide"><p class="msg-text">mai uss page ko vha se lekr apne jivan ke aakhri page ke ek page pehle tk faad deta </p></div>
+
+            <div class="slide"><p class="msg-text">lekin phir vhi baat hogyi ki .....</p></div>
+
+            <div class="slide"><p class="msg-text">hm to bs chiithiya hi bs bhej sakte hai uss bhagwan ko ...mere to pairo me bandhi raasiya hai ..uss kutte ki tarah jiske galle me rasiya hai aur vo bs bhokta rehta iss aas me ki uske maalik uske samne rakha biscuit dede khane ko..vo kutta kitna bhi bhok le lekin usse milta to vhi hai khane ko jo uske malik dete hai</p></div>
+
+            <div class="slide"><p class="msg-text">Babu please vo bhagwan mere koi paap koi galti ki vjah se meri baate n suune shyd aapki baate sunn le..to unse apni mnaat ke aakhri duva me kehna unse ki vo जो papi hai usee mera bnna dijiye </p></div>
+
+            <div class="slide"><p class="msg-text">uski galtiyo ki sjaa dijieye acche se dijiye tdhpaa dijiye khoob tdhpaa dijiye lekin hmdono ke riste pr uss sjaa ka ek hlka sa bhi asar n aaye ..hamra rishta shadi ke rishte me badal jaaye hm dono ek dusre se shaadi kar le ye bhi unnhi ki zimmedari hai aur hm khushali se अपना life spend kare....bs itna keh dena hmeshaaa pleaseee..babu pleasee.... 😭🙏 </p></div>
+
+            <div class="slide"><p class="msg-text"> musjhe pta hai mai bhut irritate karta hu ...</p></div>
+
+            <div class="slide"><p class="msg-text">Lekin lekin pyaar bhut karta hu apne Shrishti se 😭 </p></div>
+
+            <div class="slide"><p class="msg-text">Aapke chehre pr ek muskurahat laane ke liye khuch bhi kar sakta hu 😭💗🧿</p></div>
+
+            <div class="slide"><p class="msg-text">Mujshe chhod kr mt jaana gullu please🙏😭</p></div>
+
+            <div class="slide"><p class="msg-text">Mai akela reh jaaunga ...mujhse akela mt chhodna babu </p></div>
+
+            <div class="slide"><p class="msg-text">You're my homeee😭🧿</p></div>
+
+            <div class="slide"><p class="msg-text">Kbhi Durr mt karnaaa please please 😭🙏🧿</p></div>
+
+            <div class="slide"><span class="highlight-title" style="font-size: 2rem;">ॐ कृष्णाय वासुदेवाय हरये परमात्मने। प्रणतः क्लेशनाशाय गोविंदाय नमो नमः॥</span></div>
+
+            <div class="slide"><p class="msg-text">I LOVEE YOUUU SO MUCHHH SHRISHTI SINGH😭💗🧿</p></div>
+
+            <div class="slide"><span class="highlight-title"> Aap mere paas ho 🧿..</span><p class="msg-text">isse jyaada aur mujhse kyaa hi chahiye bs Shreeji Vaishnodevi Hanuman ji Shivji se hmare rishte pr unka aashirwad bnaa rhe</p></div>
+
+            <div class="slide"><span class="msg-text" style="font-size: 1.3rem; color:#ffd700;">You Are GOD's Blessing In My Lifee Thank You For Coming And Staying In Myy Life SHRISHTIIIIIIIII 😭💗🧿 RADHE RADHE💗🧿 </span></div>
+
+            <div class="slide"><img src="6.png"   class="display" alt="Memory"></div>
+
+            <div class="slide"><span class="msg-text"> PRIYAM RAI 💗 SHRISHTI SINGH <br> Gorakhpur 💗 Saharsa <br> Uttar Pradesh 💗 Bihar <br> 🧿🌷 राधे कृष्ण 💞🧿 <br> 🧿🌺गौरी शंकर🌷🧿<br>🧿🌺 सीता राम💞🧿 </span></div>
+
+            <div class="slide final-slide">
+                <span class="highlight-title">🧿RadheRadhe💗</span>
+                <span class="highlight-title">🧿I Love Youuu💗</span>
+                <div class="photo-container">
+                    <img src="gullu.jpg" class="gullu-img">
+                    <span style="font-size:30px; color:red;">❤️</span>
+                    <img src="priyam.jpg" class="priyam-img">
+                </div>
+                <p class="msg-text">Radhe Radhe 🌺🧿💗<br><b>I Love You So Muchhhhhhh 🌺🧿<br>Aapka Priyam ❤️</b></p>
+            </div>
+        </div>
+
+        <button id="nBtn" onclick="nextSlide()"><span>TOUCH FOR<br>NEXT ➔</span></button>
+    </div>
+
+    <script>
+        let currentSong = "";
+        let c = 0;
+        const s = document.querySelectorAll('.slide');
+
+        function checkPassword() {
+            var password = document.getElementById("pass").value;
+            if (password === "🌺प्रियमसृष्टि🧿") {
+                alert("✨तो आइए मेरे साथ मिलकर युगल छवि का ध्यान धरकर और राधा नाम का आश्रय लेकर अपनी यात्रा का आरंभ करे ✨ 🌺राधे राधे🧿");
+                document.getElementById("password-popup").style.display = "none";
+                document.getElementById("start-overlay").style.display = "flex";
+            } else {
+                alert("राधे राधे गुरुजी... 🙏0.5 ग्राम के बुद्धि से नहीं खुलेगा रहने दिजिए Gullu ji आपसे ना होगा ...\nजाईए अपने मर्द महोदय प्रियम जी के पास कोई उपाय बताएंगे और वहीं अपनी औरत को आगे जाने का रास्ता भी बताएंगे 🧿💓\nArre Babyyyprincess 😽 thoda wait kariye 🫂🧿");
+                location.reload();
+            }
+        }
+
+        function startEverything() {
+            document.getElementById('start-overlay').style.display = 'none';
+            document.getElementById('mainWrapper').style.display = 'flex';
+            playSong("songMain");
+        }
+
+        function playSong(id) {
+            if (currentSong === id) return;
+            document.querySelectorAll("audio").forEach(a => { a.pause(); a.currentTime = 0; });
+            let audio = document.getElementById(id);
+            if(audio) audio.play().catch(e => console.log("Audio play failed"));
+            currentSong = id;
+        }
+
+        function nextSlide() {
+            s[c].classList.remove('active');
+            c = (c + 1) % s.length;
+            s[c].classList.add('active');
+
+            if (c === 0) playSong("songMain");
+            else if (c >= 1 && c <= 21) playSong("song1");
+            else if (c >= 22 && c <= 39) playSong("song2");
+            else playSong("song3");
+
+            const btnText = document.querySelector('#nBtn span');
+            if (c === s.length - 1) btnText.innerHTML = "I LOVE YOU<br>FOREVER ↺";
+            else btnText.innerHTML = "TOUCH FOR<br>NEXT ➔";
+        }
+    </script>
+</body>
+</html>
